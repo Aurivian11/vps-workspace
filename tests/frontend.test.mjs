@@ -162,3 +162,12 @@ test('sign-in asks only for the password (and a code), while first-time setup st
   assert.match(app, /async login\(form\) \{[^}]*body: \{ password: value\(form, 'password'\), otp: value\(form, 'otp'\)\.trim\(\) \}/);
   assert.doesNotMatch(app.slice(app.indexOf('async login(form)'), app.indexOf('async setup(form)')), /username/);
 });
+
+test('focusing a switch never scrolls the panel shell, so no blank gap can open below the form', () => {
+  const css = fs.readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+  // The visually hidden checkbox stays inside its switch instead of escaping the panel.
+  assert.match(css, /\.toggle\{position:relative;/);
+  assert.match(css, /\.toggle input\{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none\}/);
+  // Panel and dialog shells cannot be scrolled at all; only their bodies scroll.
+  assert.match(css, /\.layer\{[^}]*overflow:hidden;overflow:clip\}/);
+});
